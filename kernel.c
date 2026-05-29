@@ -86,6 +86,9 @@ void kernel_main()
     terminal_write("Completed...\n");
 
     terminal_write("Triggering divide by zero...\n");
+    volatile int local_zero = 0;
+    int x = 1 / local_zero;
+    (void)x;
 
     while (1)
     {

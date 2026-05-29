@@ -31,11 +31,13 @@ void idt_init()
     {
         idt_set_gate(i, 0, 0, 0);
     }
+    uint16_t current_cs;
+    __asm__ volatile("mov %%cs, %0" : "=r"(current_cs));
 
     idt_set_gate(
         0,
         (uint32_t)isr0,
-        0x08,
+        0x10,
         0x8E);
 
     idt_load(&idtp);
