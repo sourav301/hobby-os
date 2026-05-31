@@ -1,6 +1,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "idt.h"
+#include "pic.h"
+#include "timer.h"
 
 static const size_t VGA_WIDTH = 80;
 static const size_t VGA_HEIGHT = 25;
@@ -81,14 +83,18 @@ void kernel_main()
     terminal_write("My kernel is running.\n");
     terminal_write("Initializing IDT...\n");
 
+    pic_remap();
     idt_init();
 
     terminal_write("Completed...\n");
+    timer_init();
+    asm volatile("sti");
+    terminal_write("Keyboard ready. Type keys now.\n");
 
-    terminal_write("Triggering divide by zero...\n");
-    volatile int local_zero = 0;
-    int x = 1 / local_zero;
-    (void)x;
+    // terminal_write("Triggering divide by zero...\n");
+    // volatile int local_zero = 0;
+    // int x = 1 / local_zero;
+    // (void)x;
 
     while (1)
     {

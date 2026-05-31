@@ -1,0 +1,6 @@
+*.o
+*.bin
+*.iso
+*.log
+.DS_Store
+iso
