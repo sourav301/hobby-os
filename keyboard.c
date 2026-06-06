@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include "ports.h"
 
+extern void shell_handle_input(char c);
 void terminal_putchar(char c);
 
 static char keyboard_map[128] = {
@@ -74,6 +75,7 @@ void irq1_handler()
     char c = keyboard_map[scancode];
     if (c)
     {
-        terminal_putchar(c);
+        // terminal_putchar(c);
+        shell_handle_input(c);
     }
 }
