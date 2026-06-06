@@ -1,7 +1,7 @@
 #include <stdint.h>
-#include "ports.h"
+#include "../ports.h"
+#include "../shell/shell.h"
 
-extern void shell_handle_input(char c);
 void terminal_putchar(char c);
 
 static char keyboard_map[128] = {

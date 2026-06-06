@@ -1,22 +1,22 @@
 CC=i686-elf-gcc
 all:
-	nasm -f elf32 boot.asm -o boot.o
-	nasm -f elf32 isr.asm -o isr.o
+	nasm -f elf32 boot.asm -o build/boot.o
+	nasm -f elf32 interrupt/isr.asm -o build/isr.o
 
-	$(CC) -ffreestanding -m32 -c kernel.c -o kernel.o
-	$(CC) -ffreestanding -m32 -c idt.c -o idt.o
-	$(CC) -ffreestanding -m32 -c pic.c -o pic.o
-	$(CC) -ffreestanding -m32 -c timer.c -o timer.o
-	$(CC) -ffreestanding -m32 -c keyboard.c -o keyboard.o
+	$(CC) -ffreestanding -m32 -c kernel/kernel.c -o build/kernel.o
+	$(CC) -ffreestanding -m32 -c shell/shell.c -o build/shell.o
+	$(CC) -ffreestanding -m32 -c interrupt/idt.c -o build/idt.o
+	$(CC) -ffreestanding -m32 -c interrupt/pic.c -o build/pic.o
+	$(CC) -ffreestanding -m32 -c drivers/timer.c -o build/timer.o
+	$(CC) -ffreestanding -m32 -c drivers/keyboard.c -o build/keyboard.o
 
 	i686-elf-ld -m elf_i386 -n -o kernel.bin \
 	-T linker.ld \
-	boot.o kernel.o idt.o isr.o pic.o timer.o keyboard.o
+	build/boot.o build/kernel.o build/shell.o build/idt.o build/isr.o build/pic.o build/timer.o build/keyboard.o
 
 	mkdir -p iso/boot/grub
 
 	cp kernel.bin iso/boot/
-	cp grub.cfg iso/boot/grub/
 
 	i686-elf-grub-mkrescue -o myos.iso iso
 

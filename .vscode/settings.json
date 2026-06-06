@@ -1,0 +1,13 @@
+{
+    "files.exclude": {
+        "**/*.iso": true,
+        "**/*.log": true,
+        "**/*.bin": true,
+        "**/*.o": false,
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true
+    }
+}

@@ -1,8 +1,9 @@
 #include <stddef.h>
 #include <stdint.h>
-#include "idt.h"
-#include "pic.h"
-#include "timer.h"
+#include "../interrupt/idt.h"
+#include "../interrupt/pic.h"
+#include "../drivers/timer.h"
+#include "../shell/shell.h"
 
 static const size_t VGA_WIDTH = 80;
 static const size_t VGA_HEIGHT = 25;
@@ -83,110 +84,43 @@ void terminal_write(const char *data)
         terminal_putchar(data[i++]);
     }
 }
+void terminal_clear(void)
+{
+    for (size_t y = 0; y < VGA_HEIGHT; y++)
+    {
+        for (size_t x = 0; x < VGA_WIDTH; x++)
+        {
+            const size_t index = y * VGA_WIDTH + x;
+            terminal_buffer[index] = vga_entry(' ', terminal_color);
+        }
+    }
+    terminal_row = 0;
+    terminal_col = 0;
+    move_cursor();
+}
+void terminal_backspace(void)
+{
+    if (terminal_col > 0)
+    {
+        terminal_col--;
+    }
+    else if (terminal_row > 0)
+    {
+        terminal_row--;
+        terminal_col = VGA_WIDTH - 1;
+    }
+    else
+    {
+        return;
+    }
+    const size_t index = terminal_row * VGA_WIDTH + terminal_col;
+    terminal_buffer[index] = vga_entry(' ', terminal_color);
+    move_cursor();
+}
 void divide_by_zero_handler()
 {
     terminal_write("\n!!! EXCEPTION: DIVIDE BY ZERO DETECTED !!!\n");
     terminal_write("System Halted.");
-}
-int strcmp(const char *a, const char *b)
-{
-    int i = 0;
-    while (a[i] && b[i])
-    {
-        if (a[i] != b[i])
-        {
-            return 0;
-        }
-        i += 1;
-    }
-    return a[i] == b[i];
-}
-void newline()
-{
-    terminal_row += 1;
-    terminal_col = 0;
-}
-char shell_buffer[256];
-int shell_index = 0;
-void start_shell()
-{
-    terminal_write("Welcome to my shell: \n");
-    terminal_write("> ");
-}
-
-void execute_command(const char *cmd)
-{
-    newline();
-    if (strcmp(cmd, "help"))
-    {
-        terminal_write("Commands:");
-        terminal_write("help clear hello");
-    }
-    else if (strcmp(cmd, "hello"))
-    {
-        terminal_write("Hi there how are you! \nHope you are having a good time using my shell!\n");
-    }
-    else if (strcmp(cmd, "clear"))
-    {
-        for (size_t y = 0; y < VGA_HEIGHT; y++)
-        {
-            for (size_t x = 0; x < VGA_WIDTH; x++)
-            {
-                const size_t index = y * VGA_WIDTH + x;
-                terminal_buffer[index] = vga_entry(' ', terminal_color);
-            }
-        }
-        terminal_row = 0;
-        terminal_col = 0;
-    }
-    else
-    {
-        terminal_write("Unknown command: ");
-        terminal_write(cmd);
-    }
-    newline();
-    terminal_write("> ");
-}
-void clear_shell_buffer()
-{
-    for (int i = 0; i < 256; i++)
-    {
-        shell_buffer[i] = 0;
-    }
-    shell_index = 0;
-}
-void shell_handle_input(char c)
-{
-    if (c == '\n')
-    {
-        shell_buffer[shell_index++] = '\0';
-        execute_command(shell_buffer);
-        clear_shell_buffer();
-        return;
-    }
-    if (c == '\b')
-    {
-        if (shell_index > 0)
-        {
-            shell_index--;
-            if (terminal_col > 0)
-            {
-                terminal_col--;
-                const size_t index =
-                    terminal_row * VGA_WIDTH + terminal_col;
-
-                terminal_buffer[index] =
-                    vga_entry(' ', terminal_color);
-                move_cursor();
-            }
-        }
-        return;
-    }
-    if (shell_index < 256)
-    {
-        shell_buffer[shell_index++] = c;
-        terminal_putchar(c);
-    }
 }
 void kernel_main()
 {

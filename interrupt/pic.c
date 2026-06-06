@@ -1,4 +1,4 @@
-#include "ports.h"
+#include "../ports.h"
 extern void pic_remap();
 
 void pic_remap()

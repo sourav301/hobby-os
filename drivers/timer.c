@@ -1,5 +1,5 @@
 #include <stdint.h>
-#include "ports.h"
+#include "../ports.h"
 
 void terminal_write(const char *data);
 
