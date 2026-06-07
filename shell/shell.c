@@ -50,7 +50,11 @@ static void execute_command(const char *cmd)
     if (strcmp(cmd, "help"))
     {
         terminal_write("Commands:\n");
-        terminal_write("help clear hello\n");
+        terminal_write("clear help hello heap\n");
+    }
+    else if (strcmp(cmd, "heap"))
+    {
+        terminal_write("Heap active\n");
     }
     else if (strcmp(cmd, "hello"))
     {

@@ -20,5 +20,7 @@ SECTIONS
     .bss :
     {
         *(.bss)
+        . = ALIGN(4);
+        _end = .;
     }
 }

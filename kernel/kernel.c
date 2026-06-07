@@ -4,6 +4,10 @@
 #include "../interrupt/pic.h"
 #include "../drivers/timer.h"
 #include "../shell/shell.h"
+#include "../memory/heap.h"
+#include "../kernel/stdlib.h"
+
+extern char *itoa(int value, char *str, int base);
 
 static const size_t VGA_WIDTH = 80;
 static const size_t VGA_HEIGHT = 25;
@@ -84,6 +88,13 @@ void terminal_write(const char *data)
         terminal_putchar(data[i++]);
     }
 }
+void terminal_write_hex(uint32_t val)
+{
+    char hex_str[32];
+    terminal_write("0x");
+    itoa(val, hex_str, 16);
+    terminal_write(hex_str);
+}
 void terminal_clear(void)
 {
     for (size_t y = 0; y < VGA_HEIGHT; y++)
@@ -125,6 +136,7 @@ void divide_by_zero_handler()
 void kernel_main()
 {
     terminal_initialize();
+    heap_init();
     terminal_write("Hello world!\n");
     terminal_write("My kernel is running.\n");
     terminal_write("Initializing IDT...\n");
@@ -137,11 +149,17 @@ void kernel_main()
     asm volatile("sti");
     terminal_write("Keyboard ready. Type keys now.\n");
     start_shell();
-    // terminal_write("Triggering divide by zero...\n");
-    // volatile int local_zero = 0;
-    // int x = 1 / local_zero;
-    // (void)x;
 
+    terminal_write("\n");
+    char *msg = (char *)kmalloc(10);
+    char *msg1 = (char *)kmalloc(20);
+    char *msg2 = (char *)kmalloc(30);
+    kfree(msg);
+    kfree(msg1);
+    kfree(msg2);
+    char *msg3 = (char *)kmalloc(13);
+
+    heap_debug();
     while (1)
     {
     }
