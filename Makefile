@@ -11,12 +11,13 @@ all:
 	$(CC) -ffreestanding -m32 -c drivers/timer.c -o build/timer.o
 	$(CC) -ffreestanding -m32 -c drivers/keyboard.c -o build/keyboard.o
 	$(CC) -ffreestanding -m32 -c memory/heap.c -o build/heap.o
+	$(CC) -ffreestanding -m32 -c memory/pmm.c -o build/pmm.o
 
 	i686-elf-ld -m elf_i386 -n -o kernel.bin \
 	-T linker.ld \
 	build/boot.o build/kernel.o build/shell.o \
 	build/idt.o build/isr.o build/pic.o build/timer.o \
-	build/keyboard.o build/heap.o build/stdlib.o
+	build/keyboard.o build/heap.o build/pmm.o build/stdlib.o
 
 	mkdir -p iso/boot/grub
 

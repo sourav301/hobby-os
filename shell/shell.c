@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "shell.h"
+#include "../memory/pmm.h"
 
 extern void terminal_write(const char *data);
 extern void terminal_putchar(char c);
@@ -50,7 +51,11 @@ static void execute_command(const char *cmd)
     if (strcmp(cmd, "help"))
     {
         terminal_write("Commands:\n");
-        terminal_write("clear help hello heap\n");
+        terminal_write("clear help hello heap mem\n");
+    }
+    else if (strcmp(cmd, "mem"))
+    {
+        pmm_debug();
     }
     else if (strcmp(cmd, "heap"))
     {

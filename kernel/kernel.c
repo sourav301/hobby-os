@@ -5,9 +5,11 @@
 #include "../drivers/timer.h"
 #include "../shell/shell.h"
 #include "../memory/heap.h"
+#include "../memory/pmm.h"
 #include "../kernel/stdlib.h"
 
 extern char *itoa(int value, char *str, int base);
+extern char _end;
 
 static const size_t VGA_WIDTH = 80;
 static const size_t VGA_HEIGHT = 25;
@@ -133,10 +135,12 @@ void divide_by_zero_handler()
     terminal_write("\n!!! EXCEPTION: DIVIDE BY ZERO DETECTED !!!\n");
     terminal_write("System Halted.");
 }
-void kernel_main()
+void kernel_main(uint32_t multiboot_magic, uint32_t multiboot_info)
 {
     terminal_initialize();
+    pmm_init(multiboot_magic, multiboot_info, (uint32_t)&_end);
     heap_init();
+    pmm_debug();
     terminal_write("Hello world!\n");
     terminal_write("My kernel is running.\n");
     terminal_write("Initializing IDT...\n");
@@ -150,16 +154,6 @@ void kernel_main()
     terminal_write("Keyboard ready. Type keys now.\n");
     start_shell();
 
-    terminal_write("\n");
-    char *msg = (char *)kmalloc(10);
-    char *msg1 = (char *)kmalloc(20);
-    char *msg2 = (char *)kmalloc(30);
-    kfree(msg);
-    kfree(msg1);
-    kfree(msg2);
-    char *msg3 = (char *)kmalloc(13);
-
-    heap_debug();
     while (1)
     {
     }

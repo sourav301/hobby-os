@@ -1,4 +1,5 @@
 #include "heap.h"
+#include "pmm.h"
 
 extern uint32_t _end;
 static uint32_t heap_start = 0;
@@ -13,7 +14,11 @@ typedef struct
 
 void heap_init()
 {
-    heap_end = (uint32_t)&_end;
+    heap_end = pmm_reserved_end();
+    if (heap_end == 0)
+    {
+        heap_end = (uint32_t)&_end;
+    }
     if (heap_end % 4 != 0)
     {
         heap_end += 4 - (heap_end % 4);

@@ -1,8 +1,8 @@
 section .multiboot
 align 4
     dd 0x1BADB002
-    dd 0
-    dd -(0x1BADB002)
+    dd 3
+    dd -(0x1BADB002 + 3)
 
 section .bss
 align 16
@@ -16,6 +16,8 @@ extern kernel_main
 
 start:
     mov esp, stack_top   ; Initialize the stack pointer
+    push ebx             ; Pass the Multiboot information pointer
+    push eax             ; Pass the Multiboot magic value
     call kernel_main
 
 hang:
